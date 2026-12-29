@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:Montserrat,sans-serif;background:#000}
+#st{position:absolute;inset:0;overflow:hidden}
+#world{position:absolute;inset:-40px;perspective:1400px}
+.e{position:absolute;font-family:"Noto Color Emoji";line-height:1;transform-style:preserve-3d;filter:drop-shadow(0 34px 24px rgba(0,0,0,.45));white-space:nowrap}
+#title{position:absolute;top:190px;left:60px;right:60px;text-align:center;font-weight:900;font-size:88px;line-height:1.08;color:#fff;-webkit-text-stroke:16px #111;paint-order:stroke fill}
+#cap{position:absolute;top:1280px;left:80px;right:130px;text-align:center;font-weight:900;font-size:60px;line-height:1.25;color:#fff;-webkit-text-stroke:13px #111;paint-order:stroke fill}
+#cap b{color:#ffe135}
+#flash{position:absolute;inset:0;background:#fff}
+.snow{position:absolute;border-radius:50%;background:#fff}
+</style><div id="st"><div id="world"></div><div id="snow"></div><div id="title"></div><div id="cap"></div><div id="flash"></div></div>
+<script>
+const D=[5.46,7.37,5.75,7.50,6.30,8.36,6.45,5.67], LEAD=.15, TAIL=.7;
+const S=[
+{t:"YANGI YILGA<br>2 KUN QOLDI!",bg:["#ff3b30","#5a0010"],c:"TO'XTANG! Yangi yilga IKKI kun qoldi! Sizning uyda ham URUSH boshlandimi?!",
+ e:[["😱",540,800,420],["🎄",170,1080,210],["💥",900,520,200],["⏰",860,1100,190],["🔥",170,520,170]]},
+{t:"KOLBASANI<br>KIM YEDI?!",bg:["#ff9500","#6b2500"],c:"Oyim baqiryapti: KIM?! Kim olivyening kolbasasini yeb qo'ydi?! Men emas! Og'zimdagi shunchaki HAVO!",
+ e:[["👩‍🍳",330,790,360],["🥗",760,1060,300],["😡",800,560,230],["🌭",300,1110,170],["❓",560,500,160]]},
+{t:"MANDARINLAR<br>QANI?!",bg:["#34c759","#063b1c"],c:"MANDARINLAR QANI?! Besh kilo edi-ku! Endi uchta po'choq bilan bitta umid qoldi!",
+ e:[["🍊",540,800,380],["🕵️",210,1070,250],["🧺",850,1060,250],["🍊",170,540,130],["🔍",870,570,200]]},
+{t:"DADAM VA<br>CHIROQLAR",bg:["#3a5bff","#0a0f4a"],c:"Dadam archa chiroqlarini yechyapti. Bir soat! Ikki soat! Endi chiroq archada emas... DADAMDA!",
+ e:[["😵‍💫",540,830,390],["🎄",170,1080,260],["💡",330,570,150],["💡",780,620,150],["💡",820,1010,150],["🧶",870,1140,190]]},
+{t:"BITTA NON<br>UCHUN BOZORGA",bg:["#af52de","#2c0a45"],c:"Bozorga BITTA non uchun chiqdik. Qaytdik: yigirmata paket, ikkita tarvuz... va NON YO'Q!",
+ e:[["🛒",540,860,420],["🛍️",200,600,220],["🍉",850,600,230],["🍉",170,1100,180],["🛍️",880,1100,200],["🍞",540,520,170]]},
+{t:"YANGI YIL<br>VA'DALARI",bg:["#00c7be","#003b42"],c:"Men esa: yangi yildan sport qilaman! Erta turaman! Telefonni tashlayman! O'tgan yili ham AYNAN shunday degandim-ku!",
+ e:[["🏋️",540,780,370],["⏰",190,1060,220],["📵",870,1060,220],["🛌",540,1120,200],["🤡",860,560,200]]},
+{t:"SOAT 23:59",bg:["#1c2a6b","#02030f"],c:"Soat o'n ikkiga bir daqiqa qoldi! Hamma tayyormi?! UCH! IKKI! BIR! Iye... hamma UXLAB qolibdi!",
+ e:[["🕛",540,800,400],["😴",210,1070,260],["😴",860,1070,260],["🎆",190,540,210],["🎇",880,560,210]]},
+{t:"KIM YEB<br>QO'YADI? 👇",bg:["#ff2d92","#4a0030"],c:"Sizning uyda olivyeni KIM yeb qo'yadi?! O'sha odamga HOZIROQ yuboring!",
+ e:[["🥗",540,830,440],["🤣",200,560,230],["📲",860,1080,250],["🎁",180,1100,210],["🎉",870,560,220]]}
+];
+const starts=[];let acc=0;D.forEach((d,i)=>{starts.push(acc);acc+=LEAD+d+TAIL+(i==7?1.2:0)});
+const DURATION=acc,FPS=30;
+const $=i=>document.getElementById(i);
+let cur=-1,els=[];
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const back=x=>{x=cl(x);const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const rnd=i=>{const v=Math.sin(i*127.1)*43758.5453;return v-Math.floor(v)};
+const snow=[];for(let i=0;i<60;i++){const d=document.createElement('div');d.className='snow';const s=6+rnd(i)*12;d.style.cssText=`width:${s}px;height:${s}px;opacity:${.25+rnd(i+9)*.5}`;$('snow').appendChild(d);snow.push(d)}
+function setup(i){cur=i;const s=S[i];$('world').innerHTML='';els=s.e.map(a=>{const d=document.createElement('div');d.className='e';d.textContent=a[0];d.style.fontSize=a[3]+'px';$('world').appendChild(d);return d});
+ $('title').innerHTML=s.t;
+ const w=s.c.split(' '),tot=w.join('').length+w.length*2;let c=0;s.w=w.map(x=>{const o={x,at:c/tot};c+=x.length+2;return o});}
+function renderFrame(t){
+ let i=starts.length-1;while(t<starts[i])i--;if(i!==cur)setup(i);
+ const s=S[i],l=t-starts[i],p=cl((l-LEAD)/D[i]);
+ const hit=s.w.filter(o=>o.at<=p);const last=hit.length-1;
+ const loud=last>=0&&/[!]/.test(s.w[last].x)&&p<1;
+ const sh=loud?16:0,dx=Math.sin(t*71)*sh,dy=Math.cos(t*83)*sh;
+ $('st').style.background=`radial-gradient(circle at 50% ${40+4*Math.sin(t)}%, ${s.bg[0]}, ${s.bg[1]} 85%)`;
+ $('world').style.transform=`translate(${dx}px,${dy}px) scale(${1+.07*l/(D[i]+1)})`;
+ els.forEach((d,k)=>{const a=s.e[k],q=back((l-k*.13)/.5);
+  const fx=Math.sin(t*2.2+k*2)*18,fy=Math.cos(t*2.7+k)*22,ry=Math.sin(t*2.4+k)*28,rz=Math.sin(t*3+k*1.7)*(k?10:6),pulse=k==0&&loud?1+.08*Math.abs(Math.sin(t*16)):1;
+  d.style.left=(a[1]+40+fx)+'px';d.style.top=(a[2]+40+fy)+'px';
+  d.style.transform=`translate(-50%,-50%) translateZ(${k?0:60}px) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${Math.max(0,q)*pulse})`;});
+ $('title').style.transform=`translate(${-dx}px,${dy}px) scale(${back(l/.4)}) rotate(${Math.sin(t*3)*2}deg)`;
+ let g=Math.floor(Math.max(0,last)/4)*4;
+ $('cap').innerHTML=s.w.slice(g,g+4).map((o,k)=>g+k===last?`<b>${o.x}</b>`:o.x).join(' ');
+ $('flash').style.opacity=i?cl(1-l/.18)*.8:0;
+ snow.forEach((d,k)=>{d.style.left=(rnd(k+3)*1080+Math.sin(t+k)*30)+'px';d.style.top=((rnd(k+5)*1920+t*(80+rnd(k)*140))%1940-20)+'px'});
+}
+window.READY=false;document.fonts.load('900 60px Montserrat').then(()=>document.fonts.load('100px "Noto Color Emoji"','🎄')).then(()=>window.READY=true);
+</script>
